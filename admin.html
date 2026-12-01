@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobirov0118 | Admin Boshqaruv Paneli</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Ikonkalari -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="bg-[#0b0f19] text-slate-100 font-sans antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <!-- Sidebar (Chap Menyu) -->
+    <aside class="w-full md:w-72 bg-[#111827]/90 backdrop-blur-xl border-r border-slate-800/80 p-6 flex flex-col justify-between shrink-0 z-20">
+        <div class="space-y-8">
+            <div class="flex items-center justify-between">
+                <a href="#" class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 font-extrabold text-sm">S</span>
+                    Sobirov<span class="text-sky-400">0118</span>
+                </a>
+                <span class="px-2.5 py-1 text-[11px] rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 font-semibold">v2.0</span>
+            </div>
+
+            <nav class="flex flex-col gap-1.5" id="adminNav">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="sidebar-link active">
+                    <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('projects')" id="tab-projects" class="sidebar-link">
+                    <i class="fas fa-layer-group"></i> <span>Loyihalar</span>
+                </button>
+                <button onclick="switchTab('messages')" id="tab-messages" class="sidebar-link justify-between">
+                    <div class="flex items-center gap-3"><i class="fas fa-paper-plane"></i> <span>Xabarlar</span></div>
+                    <span id="msgBadge" class="px-2 py-0.5 text-xs rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold hidden">0</span>
+                </button>
+                <button onclick="switchTab('experience')" id="tab-experience" class="sidebar-link">
+                    <i class="fas fa-briefcase"></i> <span>Tajriba va Ta'lim</span>
+                </button>
+                <button onclick="switchTab('stats')" id="tab-stats" class="sidebar-link">
+    <i class="fas fa-chart-pie"></i> <span>Statistika</span>
+</button>
+                <button onclick="switchTab('profile')" id="tab-profile" class="sidebar-link">
+                    <i class="fas fa-sliders"></i> <span>Profil va Rezyume</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="pt-6 border-t border-slate-800/80 flex items-center justify-between gap-3">
+            <button onclick="logoutAdmin()" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 font-semibold text-sm transition">
+                <i class="fas fa-right-from-bracket"></i> <span>Chiqish</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 overflow-y-auto space-y-8">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
+            <div>
+                <h1 class="text-2xl font-bold text-white tracking-tight" id="pageTitle">Dashboard</h1>
+            </div>
+            <a href="index.html" target="_blank" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-sky-500/20 w-fit">
+                <i class="fas fa-arrow-up-right-from-square"></i> <span>Saytni ko'rish</span>
+            </a>
+        </header>
+
+        <!-- DASHBOARD TAB -->
+        <section id="content-dashboard" class="tab-content space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="stat-card">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Jami Loyihalar</span>
+                    <h3 class="text-3xl font-extrabold text-white mt-4" id="statProjects">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kelgan Xabarlar</span>
+                    <h3 class="text-3xl font-extrabold text-white mt-4" id="statMessages">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Saytga Tashriflar</span>
+                    <h3 class="text-3xl font-extrabold text-white mt-4" id="statViews">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tajriba Bosqichlari</span>
+                    <h3 class="text-3xl font-extrabold text-white mt-4" id="statExp">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOYIHALAR TAB -->
+        <section id="content-projects" class="tab-content hidden space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-white">Loyihalar Boshqaruvi</h2>
+                <button onclick="openProjectModal()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-2">
+                    <i class="fas fa-plus"></i> Yangi Loyiha
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="adminProjectsGrid"></div>
+        </section>
+
+        <!-- XABARLAR TAB -->
+        <section id="content-messages" class="tab-content hidden">
+            <div class="bg-[#111827]/80 border border-slate-800/80 rounded-2xl p-6 shadow-xl">
+                <h2 class="text-xl font-bold text-white mb-6">Kelib Tushgan Xabarlar Inbox</h2>
+                <div class="space-y-4" id="messagesListContainer"></div>
+            </div>
+        </section>
+
+        <!-- TAJRIBA TAB -->
+        <section id="content-experience" class="tab-content hidden space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-white">Timeline / Bosqichlar</h2>
+                <button onclick="openExpModal()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-2">
+                    <i class="fas fa-plus"></i> Yangi Bosqich
+                </button>
+            </div>
+            <div class="space-y-4" id="adminExpList"></div>
+        </section>
+        <!-- PROFIL VA REZYUME SOZLAMALARI TAB -->
+        <section id="content-profile" class="tab-content hidden">
+            <div class="bg-[#111827]/80 border border-slate-800/80 rounded-2xl p-6 max-w-2xl shadow-xl space-y-6">
+                <h2 class="text-xl font-bold text-white">Rezyume va Profil Ma'lumotlarini Tahrirlash</h2>
+                <form id="profileConfigForm" class="space-y-4" onsubmit="event.preventDefault(); saveProfileData();">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Foydalanuvchi Ismi</label>
+                        <input type="text" id="profName" class="admin-input" placeholder="Sobirov G‘Ayrat">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Mutaxassislik Unvonlari (Vergul bilan ajrating)</label>
+                        <input type="text" id="profTitles" class="admin-input" placeholder="Frontend Developer, Software Engineer">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email</label>
+                            <input type="email" id="profEmail" class="admin-input" placeholder="example@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Joylashuv</label>
+                            <input type="text" id="profLocation" class="admin-input" placeholder="Qoraqalpog'iston, O'zbekiston">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">GitHub / Portfolio URL</label>
+                        <input type="text" id="profGithub" class="admin-input" placeholder="github.com/sobirov0118">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Ko'nikmalar (Vergul bilan ajrating)</label>
+                        <input type="text" id="profSkills" class="admin-input" placeholder="HTML5, CSS3, JavaScript, Git">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Men haqimda / Maqsad</label>
+                        <textarea id="profBio" rows="3" class="admin-input" placeholder="Qisqacha ma'lumot..."></textarea>
+                    </div>
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-sky-500/20">
+                        O'zgarishlarni Saqlash
+                    </button>
+                </form>
+            </div>
+        </section>
+        
+        <section id="content-stats" class="tab-content hidden space-y-6">
+    <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-white">Loyihalar Statistikasini Boshqarish</h2>
+    </div>
+    
+    <div class="bg-[#111827]/80 border border-slate-800/80 rounded-2xl p-6 shadow-xl">
+        <form id="statsConfigForm" class="space-y-4" onsubmit="event.preventDefault(); saveStatsData();">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bajarilgan Loyihalar Soni</label>
+                    <input type="number" id="statCompletedInput" class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 text-sm focus:outline-none focus:border-sky-500 transition" placeholder="15">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bajarilmagan / Jarayondagi Soni</label>
+                    <input type="number" id="statUncompletedInput" class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 text-sm focus:outline-none focus:border-sky-500 transition" placeholder="2">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Yillik Tajriba</label>
+                <input type="text" id="statExpInput" class="w-full bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 text-sm focus:outline-none focus:border-sky-500 transition" placeholder="2+">
+            </div>
+            <div class="pt-2">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-sky-500/20 flex items-center gap-2">
+                    <i class="fas fa-save"></i> Statistikani Saqlash
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+    </main>
+
+    <!-- MODAL: Loyiha Qo'shish -->
+    <div id="projectModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+            <h3 class="text-lg font-bold text-white">Loyiha Qo'shish</h3>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Loyiha Nomi</label>
+                <input type="text" id="projTitleInput" class="admin-input" placeholder="Onlayn Do'kon">
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Tavsif</label>
+                <textarea id="projDescInput" rows="3" class="admin-input" placeholder="Loyiha haqida..."></textarea>
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Teglar (Vergul bilan)</label>
+                <input type="text" id="projTagsInput" class="admin-input" placeholder="HTML, CSS, JS">
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Demo URL</label>
+                <input type="text" id="projDemoInput" class="admin-input" placeholder="https://...">
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">GitHub URL</label>
+                <input type="text" id="projGithubInput" class="admin-input" placeholder="https://github.com/...">
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeProjectModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium text-sm border border-slate-700">Bekor qilish</button>
+                <button onclick="saveProject()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Saqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Tajriba Qo'shish -->
+    <div id="expModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl">
+            <h3 class="text-lg font-bold text-white">Tajriba yoki Ta'lim Qo'shish</h3>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Davri (Masalan: 2021 - 2025)</label>
+                <input type="text" id="expPeriodInput" class="admin-input" placeholder="2021 - 2025">
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Sarlavha (Universitet yoki Lavozim)</label>
+                <input type="text" id="expTitleInput" class="admin-input" placeholder="Qoraqalpoq Davlat Universiteti">
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-400 font-semibold mb-1">Tavsif</label>
+                <textarea id="expDescInput" rows="3" class="admin-input" placeholder="Qisqacha ma'lumot..."></textarea>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeExpModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium text-sm border border-slate-700">Bekor qilish</button>
+                <button onclick="saveExperience()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Saqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+    <!-- Toast Bildirishnoma konteyneri -->
+<div id="toast" class="fixed bottom-5 right-5 bg-emerald-500 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-5 z-50">
+    <i class="fas fa-check-circle text-lg"></i>
+    <span id="toastMessage">Ma'lumotlar saqlandi!</span>
+</div>
+</body>
+</html>
