@@ -3,29 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Frontend dasturchi shaxsiy portfoliosi: loyihalar, tajriba va aloqa.">
     <title>Sobirov0118 | Shaxsiy Portfolio</title>
-    <!-- Google Fonts -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Ikonkalari -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- CSS Fayli -->
     <link rel="stylesheet" href="style.css">
-    <!-- Chart.js Kutubxonasi -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- Interaktiv Orqa Fon Container (Particles.js) -->
-    <div id="particles-js"></div>
-
-    <!-- Navigatsiya paneli -->
-    <header class="navbar-header">
-        <nav class="navbar">
+    <!-- Navigatsiya -->
+    <header class="site-header">
+        <nav class="container nav" aria-label="Asosiy menyu">
             <a href="#home" class="logo">Sobirov<span>0118</span></a>
-            
+
             <ul class="nav-links" id="navLinks">
                 <li><a href="#home">Asosiy</a></li>
                 <li><a href="#about">Men haqimda</a></li>
@@ -34,217 +27,128 @@
                 <li><a href="#contact">Aloqa</a></li>
             </ul>
 
-            <div class="nav-controls">
-                <!-- Dark/Light Rejim Tugmasi -->
-                <button id="theme-toggle" class="theme-btn" aria-label="Mavzuni o'zgartirish">
+            <div class="nav-actions">
+                <button id="theme-toggle" class="icon-btn" type="button" aria-label="Mavzuni almashtirish">
                     <i class="fas fa-moon"></i>
                 </button>
-                <!-- Mobile Hamburger Menu -->
-                <div class="menu-toggle" id="mobile-menu">
+                <button id="menu-toggle" class="icon-btn" type="button" aria-label="Menyuni ochish" aria-expanded="false">
                     <i class="fas fa-bars"></i>
-                </div>
+                </button>
             </div>
         </nav>
     </header>
 
     <main>
-        <!-- Asosiy qism (Hero) -->
+        <!-- Hero -->
         <section id="home" class="hero">
-            <div class="hero-container">
-                <div class="hero-content">
-                    <span class="greeting">Xush kelibsiz! 👋</span>
-                    <h1>Salom, men <span class="highlight">Sobirov</span></h1>
-                    <p class="subtitle">Men <span class="typed-text"></span><span class="cursor">&nbsp;</span></p>
-                    
-                    <div class="hero-buttons">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <span class="hero-kicker">Yangi loyihalar uchun ochiqman</span>
+                    <h1 id="heroName">Salom, men Sobirov</h1>
+                    <p class="hero-typed"><span id="typedText"></span><span class="cursor"></span></p>
+                    <p class="hero-lead" id="heroLead"></p>
+                    <div class="hero-actions">
                         <a href="#projects" class="btn btn-primary">Ishlarimni ko'rish <i class="fas fa-arrow-right"></i></a>
-                        <!-- CV Yuklab Olish Tugmasi -->
-                        <a href="resume.html" download class="btn btn-secondary">
-                            CV  <i class="fas fa-arrow-right"></i>
-                        </a>
+                        <a href="resume.html" class="btn btn-ghost"><i class="fas fa-file-lines"></i> Rezyume (CV)</a>
                     </div>
                 </div>
-                <div class="hero-avatar">
-                    <div class="avatar-bg">
-                        <i class="fas fa-code"></i>
-                    </div>
+
+                <div class="code-card" aria-hidden="true">
+                    <div class="code-bar"><i></i><i></i><i></i><span>developer.js</span></div>
+                    <pre id="codeSnippet"><span class="k">const</span> developer = {
+  name: <span class="s">"Sobirov"</span>,
+  role: <span class="s">"Frontend Developer"</span>,
+  skills: [<span class="s">"HTML"</span>, <span class="s">"CSS"</span>, <span class="s">"JS"</span>],
+  openToWork: <span class="n">true</span>
+};</pre>
                 </div>
             </div>
         </section>
-<!-- Statistika va Grafik Bo'limi -->
-<section class="stats-section" style="padding: 40px 20px;">
-    <div class="container" style="max-width: 800px; margin: 0 auto;">
-        
-        <!-- Oldingi raqamli Statistikalar -->
-        <div class="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
-            <div class="stat-item" style="background: #1e293b; padding: 20px; border-radius: 12px; text-align: center;">
-                <h3 id="statProjectsCount" style="font-size: 2rem; color: #38bdf8;"></h3>
-                <p style="color: #94a3b8;">Bajarilgan loyihalar</p>
-            </div>
-            <div class="stat-item" style="background: #1e293b; padding: 20px; border-radius: 12px; text-align: center;">
-                <h3 id="statSatisfaction" style="font-size: 2rem; color: #38bdf8;"></h3>
-                <p style="color: #94a3b8;">Mijozlar mamnuniyati</p>
-            </div>
-            <div class="stat-item" style="background: #1e293b; padding: 20px; border-radius: 12px; text-align: center;">
-                <h3 id="statExperience" style="font-size: 2rem; color: #38bdf8;"></h3>
-                <p style="color: #94a3b8;">Yillik tajriba</p>
-            </div>
-        </div>
 
-  <!-- Zamonaviy Loyihalar Statistikasi Grafiki -->
-<div class="chart-container-card" style="background: linear-gradient(135deg, #111827 0%, #0f172a 100%); padding: 30px; border-radius: 20px; border: 1px solid rgba(56, 189, 248, 0.15); max-width: 420px; margin: 40px auto; box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);">
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-        <h3 style="color: #f8fafc; font-size: 1.15rem; font-weight: 600; font-family: 'Poppins', sans-serif; margin: 0;"> Loyihalar Tahlili</h3>
-        <span style="font-size: 0.75rem; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 4px 10px; border-radius: 20px; font-weight: 500;">Live Stats</span>
-    </div>
-    
-    <div style="position: relative; width: 100%; max-width: 260px; margin: 0 auto;">
-        <canvas id="projectStatsChart"></canvas>
-    </div>
-</div>
+        <!-- Statistika -->
+        <section class="stats" aria-label="Statistika">
+            <div class="container stats-layout">
+                <div class="stat-grid">
+                    <div class="stat"><span>Bajarilgan loyihalar</span><strong id="statCompleted">0</strong></div>
+                    <div class="stat"><span>Jarayondagi loyihalar</span><strong id="statInProgress">0</strong></div>
+                    <div class="stat"><span>Yillik tajriba</span><strong id="statYears">0</strong></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Loyihalar holati</h3>
+                    <div class="chart-box"><canvas id="projectChart" aria-label="Loyihalar holati grafigi" role="img"></canvas></div>
+                </div>
+            </div>
+        </section>
 
-    </div>
-</section>
         <!-- Men haqimda -->
-        <section id="about" class="about">
+        <section id="about" class="section">
             <div class="container">
-                <h2 class="section-title">Men haqimda <span>.</span></h2>
-                <div class="about-container">
-                    <div class="about-text">
-                        <p>
-                            Men zamonaviy veb-texnologiyalar yordamida foydalanuvchilarga qulay, tezkor va moslashuvchan (responsive) interfeyslar yaratish bilan shug'ullanaman. Doimo yangi bilimlarni o'rganishga va loyihalarimni mukammal darajaga keltirishga harakat qilaman.
-                        </p>
-                        <h3>Mening ko'nikmalarim:</h3>
-                        <div class="skills-grid">
-                            <span class="skill-badge"><i class="fab fa-html5"></i> HTML5</span>
-                            <span class="skill-badge"><i class="fab fa-css3-alt"></i> CSS3</span>
-                            <span class="skill-badge"><i class="fab fa-js"></i> JavaScript</span>
-                            <span class="skill-badge"><i class="fab fa-git-alt"></i> Git & GitHub</span>
-                            <span class="skill-badge"><i class="fas fa-mobile-alt"></i> Responsive Design</span>
-                        </div>
+                <div class="section-head">
+                    <h2>Men haqimda</h2>
+                </div>
+                <div class="about-grid">
+                    <div>
+                        <p class="about-text" id="aboutBio"></p>
+                        <div class="skill-list" id="skillList"></div>
                     </div>
+                    <ul class="about-meta" id="aboutMeta"></ul>
                 </div>
             </div>
         </section>
 
-        <!-- Tajriba va Ta'lim (Timeline) -->
-        <section id="experience" class="experience">
+        <!-- Tajriba va ta'lim -->
+        <section id="experience" class="section">
             <div class="container">
-                <h2 class="section-title">Tajriba va Ta'lim <span>.</span></h2>
-                <div class="timeline">
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-date">2021 - 2025</div>
-                        <div class="timeline-content">
-                            <h3>Qoraqalpoq Davlat Universiteti</h3>
-                            <p>Dasturiy injiniring yo'nalishi bo'yicha bakalavr darajasi.</p>
-                        </div>
-                    </div>
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-date">2025 - Hozir</div>
-                        <div class="timeline-content">
-                            <h3>Freelance / Web Developer</h3>
-                            <p>Veb-saytlar va loyihalarni noldan ishlab chiqish va optimallashtirish.</p>
-                        </div>
-                    </div>
+                <div class="section-head">
+                    <h2>Tajriba va ta'lim</h2>
                 </div>
+                <div class="timeline" id="timeline"></div>
             </div>
         </section>
 
         <!-- Loyihalar -->
-        <section id="projects" class="projects">
+        <section id="projects" class="section">
             <div class="container">
-                <h2 class="section-title">Mening loyihalarim <span>.</span></h2>
-                <div class="projects-grid">
-                    
-                    <!-- 1-Loyiha -->
-                    <div class="project-card">
-                        <div class="project-image">
-                            <i class="fas fa-shopping-cart"></i>
-                        </div>
-                        <div class="project-info">
-                            <h3>Onlayn Do'kon</h3>
-                            <p>Zamonaviy dizayn va qulay interfeysga ega elektron tijorat platformasi.</p>
-                            <div class="project-tags">
-                                <span>HTML</span>
-                                <span>CSS</span>
-                                <span>JS</span>
-                            </div>
-                            <div class="project-links">
-                                <a href="#" class="project-link" target="_blank">Demo <i class="fas fa-external-link-alt"></i></a>
-                                <a href="#" class="project-link" target="_blank">GitHub <i class="fab fa-github"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2-Loyiha -->
-                    <div class="project-card">
-                        <div class="project-image">
-                            <i class="fas fa-film"></i>
-                        </div>
-                        <div class="project-info">
-                            <h3>Kino Blog</h3>
-                            <p>Filmlar sharhi va reytingini kuzatib borish uchun mo'ljallangan platforma.</p>
-                            <div class="project-tags">
-                                <span>HTML</span>
-                                <span>CSS</span>
-                                <span>API</span>
-                            </div>
-                            <div class="project-links">
-                                <a href="#" class="project-link" target="_blank">Demo <i class="fas fa-external-link-alt"></i></a>
-                                <a href="#" class="project-link" target="_blank">GitHub <i class="fab fa-github"></i></a>
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="section-head">
+                    <h2>Loyihalarim</h2>
+                    <p>Oxirgi ishlarim va ularda ishlatilgan texnologiyalar.</p>
                 </div>
+                <div class="project-grid" id="projectGrid"></div>
             </div>
         </section>
 
         <!-- Aloqa -->
-        <section id="contact" class="contact">
+        <section id="contact" class="section">
             <div class="container">
-                <h2 class="section-title">Men bilan bog'lanish <span>.</span></h2>
-                <p class="contact-desc">Loyiha buyurtma qilish yoki hamkorlik uchun menga xabar qoldiring:</p>
-                
-                <div class="contact-wrapper">
-                    <!-- Aloqa Ma'lumotlari -->
-                    <div class="social-links">
-                        <a href="https://github.com" target="_blank" class="social-btn">
-                            <i class="fab fa-github"></i> GitHub
-                        </a>
-                        <a href="https://t.me" target="_blank" class="social-btn">
-                            <i class="fab fa-telegram"></i> Telegram
-                        </a>
-                        <a href="mailto:example@email.com" class="social-btn">
-                            <i class="fas fa-envelope"></i> Email
-                        </a>
-                    </div>
+                <div class="section-head">
+                    <h2>Men bilan bog'lanish</h2>
+                    <p>Loyiha buyurtma qilish yoki hamkorlik uchun xabar qoldiring.</p>
+                </div>
 
-                    <!-- Xabar Yuborish Formasi -->
-                    <form class="contact-form" onsubmit="event.preventDefault();">
-                        <input type="text" placeholder="Ismingiz" required>
-                        <input type="email" placeholder="Email manzilingiz" required>
-                        <textarea placeholder="Xabaringiz..." rows="5" required></textarea>
-                        <button type="submit" class="btn btn-primary">Yuborish <i class="fas fa-paper-plane"></i></button>
+                <div class="contact-grid">
+                    <div class="social-list" id="socialList"></div>
+
+                    <form class="contact-form" id="contactForm" novalidate>
+                        <input type="text" id="cName" placeholder="Ismingiz" autocomplete="name" required>
+                        <input type="email" id="cEmail" placeholder="Email manzilingiz" autocomplete="email" required>
+                        <textarea id="cMessage" placeholder="Xabaringiz" rows="5" required></textarea>
+                        <button type="submit" class="btn btn-primary">Xabarni yuborish <i class="fas fa-paper-plane"></i></button>
                     </form>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2026 <strong>Sobirov0118</strong>. Barcha huquqlar himoyalangan. 
-           | <a href="admin.html" style="color: #38bdf8; text-decoration: none; font-size: 13px;">Admin Panel</a>
-        </p>
-    </div>
+    <footer class="site-footer">
+        <div class="container">
+            &copy; <span id="year">2026</span> Sobirov0118. Barcha huquqlar himoyalangan.
+            &nbsp;|&nbsp; <a href="login.html">Admin panel</a>
+        </div>
     </footer>
 
-    <!-- Particles.js Kutubxonasi CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
-    <!-- JavaScript Fayli -->
+    <!-- Skriptlar tartibi muhim: storage.js birinchi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="storage.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

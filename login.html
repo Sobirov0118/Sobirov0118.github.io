@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Admin | Kirish</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-wrap { min-height: 100svh; display: grid; place-items: center; padding: 1.5rem; }
+        .login-card { width: min(420px, 100%); padding: 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+        .login-card h1 { font: 700 1.5rem var(--font-display); letter-spacing: -0.02em; }
+        .login-card .sub { color: var(--muted); font-size: 0.93rem; margin: 0.4rem 0 1.4rem; }
+        .login-card form { padding: 0; border: 0; background: none; }
+        .show-pass { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+        .show-pass input { width: auto; }
+        .form-error { min-height: 1.3rem; color: #fb7185; font-size: 0.88rem; }
+        .login-back { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.2rem; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+        .login-back:hover { color: var(--text); }
+        .hint { margin-top: 1rem; font-size: 0.8rem; color: var(--muted); }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <main class="login-wrap">
+        <div class="login-card">
+            <h1 id="title">Admin panelga kirish</h1>
+            <p class="sub" id="subtitle">Davom etish uchun parolni kiriting.</p>
+
+            <form class="contact-form" id="loginForm" novalidate>
+                <input type="password" id="password" placeholder="Parol" autocomplete="current-password" required>
+                <input type="password" id="confirm" placeholder="Parolni takrorlang" autocomplete="new-password" hidden>
+                <label class="show-pass"><input type="checkbox" id="showPass"> Parolni ko'rsatish</label>
+                <p class="form-error" id="error" role="alert"></p>
+                <button type="submit" class="btn btn-primary" id="submitBtn">Kirish</button>
+            </form>
+
+            <p class="hint" id="hint" hidden>Parol bu brauzerda saqlanadi. Uni unutsangiz, brauzer DevTools orqali <code>pf_pass_hash</code> kalitini o'chirib, yangidan o'rnatishingiz mumkin.</p>
+
+            <a href="index.html" class="login-back"><i class="fas fa-arrow-left"></i> Saytga qaytish</a>
+        </div>
+    </main>
+
+    <script src="storage.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>

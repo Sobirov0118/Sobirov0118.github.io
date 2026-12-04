@@ -3,124 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sobirov | Rezyume (CV)</title>
-    <!-- Google Fonts -->
+    <title>Rezyume (CV)</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Ikonkalari -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- CSS Fayli -->
     <link rel="stylesheet" href="resume.css">
 </head>
 <body>
 
     <div class="resume-wrapper">
-        <!-- Orqaga qaytish tugmasi -->
-        <div class="back-home">
-            <a href="index.html"><i class="fas fa-arrow-left"></i> Asosiy sahifaga qaytish</a>
+        <div class="resume-toolbar">
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Asosiy sahifaga qaytish</a>
+            <button type="button" class="print-btn" id="printBtn"><i class="fas fa-file-pdf"></i> PDF sifatida saqlash</button>
         </div>
 
-        <div class="resume-card">
-            <!-- Header (Shaxsiy ma'lumotlar) -->
+        <article class="resume-card">
             <header class="resume-header">
-                <h1 id="resName">Sobirov G‘ayrat</h1>
-                <p class="resume-subtitle" id="resTitles">Frontend Developer / Software Engineer</p>
-                <div class="resume-contacts">
-                    <span><i class="fas fa-envelope"></i> <span id="resEmail">example@email.com</span></span>
-                    <span><i class="fas fa-map-marker-alt"></i> <span id="resLocation">Qoraqalpog'iston, O'zbekiston</span></span>
-                    <span><i class="fab fa-github"></i> <span id="resGithub">github.com/sobirov0118</span></span>
-                </div>
+                <h1 id="rName"></h1>
+                <p class="resume-role" id="rTitles"></p>
+                <ul class="resume-contacts" id="rContacts"></ul>
             </header>
 
-            <!-- Qisqacha Ma'lumot -->
             <section class="resume-section">
-                <h2><i class="fas fa-bullseye"></i> Maqsad va Qisqacha</h2>
-                <p id="resBio">Zamonaviy veb-texnologiyalar yordamida foydalanuvchilarga qulay, tezkor va mukammal interfeyslar yaratish bilan shug'ullanaman.</p>
+                <h2>Qisqacha ma'lumot</h2>
+                <p id="rBio"></p>
             </section>
 
-            <!-- Tajriba va Ta'lim -->
             <section class="resume-section">
-                <h2><i class="fas fa-graduation-cap"></i> Tajriba va Ta'lim</h2>
-                <div id="resExpList" class="space-y-4">
-                    <!-- JS Orqali to'ldiriladi -->
-                </div>
+                <h2>Tajriba va ta'lim</h2>
+                <div id="rExp"></div>
             </section>
 
-            <!-- Ko'nikmalar -->
             <section class="resume-section">
-                <h2><i class="fas fa-tools"></i> Texnik Ko'nikmalar</h2>
-                <div class="skills-chips" id="resSkills">
-                    <!-- JS Orqali to'ldiriladi -->
-                </div>
+                <h2>Loyihalar</h2>
+                <div id="rProjects"></div>
             </section>
-        </div>
+
+            <section class="resume-section">
+                <h2>Texnik ko'nikmalar</h2>
+                <div class="skill-chips" id="rSkills"></div>
+            </section>
+        </article>
     </div>
 
+    <script src="storage.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // 1. Profil ma'lumotlarini yuklash
-            const profile = JSON.parse(localStorage.getItem('portfolio_profile')) || {
-                name: "Sobirov G‘ayrat",
-                titles: "Frontend Developer, Software Engineer",
-                email: "example@email.com",
-                location: "Qoraqalpog'iston, O'zbekiston",
-                github: "github.com/sobirov0118",
-                bio: "Zamonaviy veb-texnologiyalar yordamida foydalanuvchilarga qulay va tezkor interfeyslar yarataman.",
-                cvUrl: "resume.pdf",
-                skills: ["HTML5 / CSS3", "JavaScript (ES6+)", "Git & GitHub", "Responsive Design", "Tailwind CSS"]
+        (() => {
+            const $ = id => document.getElementById(id);
+            const { esc, safeUrl } = Store;
+            const isReal = u => !!u && u.trim() !== '' && u.trim() !== '#';
+            const pretty = u => String(u).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+            const link = u => {
+                const v = String(u || '').trim();
+                return safeUrl(/^[a-z][a-z0-9+.-]*:|^#/i.test(v) ? v : 'https://' + v);
             };
 
-            document.getElementById('resName').textContent = profile.name;
-            document.getElementById('resTitles').textContent = profile.titles;
-            document.getElementById('resEmail').textContent = profile.email;
-            document.getElementById('resLocation').textContent = profile.location;
-            document.getElementById('resGithub').textContent = profile.github;
-            document.getElementById('resBio').textContent = profile.bio;
-            
-            const cvLink = document.getElementById('resCvLink');
-            if (cvLink) {
-                cvLink.href = profile.cvUrl || "resume.pdf";
-            }
+            Store.theme.apply();
 
-            // Ko'nikmalarni chiqarish
-            const skillsContainer = document.getElementById('resSkills');
-            skillsContainer.innerHTML = '';
-            const skillsList = (profile.skills && profile.skills.length > 0) ? profile.skills : ["HTML5", "CSS3", "JavaScript"];
-            skillsList.forEach(skill => {
-                const span = document.createElement('span');
-                span.textContent = skill;
-                skillsContainer.appendChild(span);
-            });
+            const p = Store.get('profile');
+            const experience = Store.get('experience');
+            const projects = Store.get('projects');
 
-            // 2. Tajriba va Ta'lim ro'yxatini yuklash
-            let experiences = JSON.parse(localStorage.getItem('portfolio_exp'));
-            
-            if (!experiences || experiences.length === 0) {
-                experiences = [
-                    { id: 1, period: "2021 - 2025", title: "Qoraqalpoq Davlat Universiteti", desc: "Dasturiy injiniring yo'nalishi bo'yicha bakalavr darajasi." },
-                    { id: 2, period: "2025 - Hozir", title: "Freelance / Web Developer", desc: "Veb-saytlar va loyihalarni noldan ishlab chiqish." }
-                ];
-                localStorage.setItem('portfolio_exp', JSON.stringify(experiences));
-            }
+            document.title = `${p.name} | Rezyume (CV)`;
+            $('rName').textContent = p.name;
+            $('rTitles').textContent = p.titles.join(' / ');
+            $('rBio').textContent = p.bio;
 
-            const expContainer = document.getElementById('resExpList');
-            expContainer.innerHTML = '';
-            
-            experiences.forEach(exp => {
-                const div = document.createElement('div');
-                div.className = 'resume-item';
-                div.style.cssText = 'background: rgba(15, 23, 42, 0.5); padding: 15px 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.04); margin-bottom: 15px;';
-                div.innerHTML = `
-                    <div class="item-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-wrap: wrap; gap: 10px;">
-                        <h3 style="font-size: 1rem; color: #f8fafc; font-weight: 600;">${exp.title}</h3>
-                        <span class="date" style="font-size: 0.8rem; color: #38bdf8; font-weight: 600; background: rgba(56, 189, 248, 0.1); padding: 3px 10px; border-radius: 10px;">${exp.period}</span>
-                    </div>
-                    <p style="color: #94a3b8; font-size: 0.9rem;">${exp.desc}</p>
-                `;
-                expContainer.appendChild(div);
-            });
-        });
+            const contacts = [];
+            if (p.email) contacts.push(`<li><i class="fas fa-envelope"></i> ${esc(p.email)}</li>`);
+            if (p.location) contacts.push(`<li><i class="fas fa-location-dot"></i> ${esc(p.location)}</li>`);
+            if (isReal(p.github)) contacts.push(`<li><i class="fab fa-github"></i> <a href="${esc(link(p.github))}">${esc(pretty(p.github))}</a></li>`);
+            if (isReal(p.telegram) && p.telegram.trim() !== 'https://t.me/') contacts.push(`<li><i class="fab fa-telegram"></i> <a href="${esc(link(p.telegram))}">${esc(pretty(p.telegram))}</a></li>`);
+            $('rContacts').innerHTML = contacts.join('');
+
+            $('rExp').innerHTML = experience.length
+                ? experience.map(e => `
+                    <div class="resume-item">
+                        <div class="item-head">
+                            <h3>${esc(e.title)}</h3>
+                            <span class="date">${esc(e.period)}</span>
+                        </div>
+                        ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
+                    </div>`).join('')
+                : '<p class="muted">Ma\'lumot qo\'shilmagan.</p>';
+
+            $('rProjects').innerHTML = projects.length
+                ? projects.map(pr => `
+                    <div class="resume-item">
+                        <div class="item-head">
+                            <h3>${esc(pr.title)}</h3>
+                            <span class="date">${(pr.tags || []).filter(Boolean).map(esc).join(' · ')}</span>
+                        </div>
+                        <p>${esc(pr.desc)}</p>
+                    </div>`).join('')
+                : '<p class="muted">Loyihalar qo\'shilmagan.</p>';
+
+            $('rSkills').innerHTML = p.skills.map(s => `<span>${esc(s)}</span>`).join('');
+
+            $('printBtn').addEventListener('click', () => window.print());
+        })();
     </script>
 </body>
 </html>

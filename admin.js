@@ -1,343 +1,362 @@
-let adminData = {
-    projects: JSON.parse(localStorage.getItem('portfolio_projects')) || [
-        { id: 1, title: "Onlayn Do'kon", desc: "Zamonaviy dizayn va qulay interfeysga ega elektron tijorat platformasi.", tags: ["HTML", "CSS", "JS"], demo: "#", github: "#" }
-    ],
-    messages: JSON.parse(localStorage.getItem('portfolio_messages')) || [],
-    experiences: JSON.parse(localStorage.getItem('portfolio_exp')) || [
-        { id: 1, period: "2021 - 2025", title: "Qoraqalpoq Davlat Universiteti", desc: "Dasturiy injiniring yo'nalishi." },
-        { id: 2, period: "2025 - Hozir", title: "Freelance / Web Developer", desc: "Veb-saytlar yaratish." }
-    ]
-};
+/* admin.js — admin panel mantiqi. Talab: storage.js oldin ulangan (admin.html shuni ta'minlaydi). */
+(() => {
+    Store.auth.require('login.html');
 
-document.addEventListener('DOMContentLoaded', () => {
-    updateDashboardStats();
-    renderRecentMessages();
-    renderProjects();
-    renderMessagesList();
-    renderExperiences();
-    loadProfileForm();
-    loadStatsForm();
-});
+    const $ = id => document.getElementById(id);
+    const { esc } = Store;
+    const toList = v => String(v || '').split(',').map(s => s.trim()).filter(Boolean);
+    const sameId = (a, b) => String(a) === String(b);
 
-function switchTab(tabName) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
-
-    document.getElementById(`content-${tabName}`).classList.remove('hidden');
-    document.getElementById(`tab-${tabName}`).classList.add('active');
-    
-    const titles = {
-        dashboard: "Dashboard",
-        projects: "Loyihalar Boshqaruvi",
-        messages: "Kelgan Xabarlar",
-        experience: "Tajriba va Ta'lim",
-        profile: "Profil va Rezyume Sozlamalari",
-        stats1:"Statistikasini Boshqarish"
+    const TITLES = {
+        dashboard: 'Dashboard',
+        projects: 'Loyihalar boshqaruvi',
+        messages: 'Kelgan xabarlar',
+        experience: 'Tajriba va ta\'lim',
+        profile: 'Profil va rezyume',
+        stats: 'Statistikani boshqarish',
+        security: 'Xavfsizlik va zaxira'
     };
-    document.getElementById('pageTitle').textContent = titles[tabName] || "Dashboard";
-}
 
-function updateDashboardStats() {
-    document.getElementById('statProjects').textContent = adminData.projects.length;
-    document.getElementById('statMessages').textContent = adminData.messages.length;
-    document.getElementById('statExp').textContent = adminData.experiences.length;
-    
-    const badge = document.getElementById('msgBadge');
-    if (adminData.messages.length > 0) {
-        badge.textContent = adminData.messages.length;
-        badge.classList.remove('hidden');
-    } else {
-        badge.classList.add('hidden');
-    }
-}
-
-function renderRecentMessages() {
-    const tbody = document.getElementById('recentMessagesTable');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-    
-    if (adminData.messages.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">Hozircha xabarlar yo'q</td></tr>`;
-        return;
+    // Saqlash: muvaffaqiyatsiz bo'lsa foydalanuvchiga aytadi
+    function save(name, value) {
+        if (Store.set(name, value)) return true;
+        Store.toast('Saqlab bo\'lmadi. Brauzer xotirasi to\'lgan bo\'lishi mumkin.');
+        return false;
     }
 
-    adminData.messages.slice(0, 5).forEach(msg => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/30 transition';
-        tr.innerHTML = `
-            <td class="p-4 font-semibold text-slate-200">${msg.name}</td>
-            <td class="p-4 text-slate-400">${msg.email}</td>
-            <td class="p-4 text-slate-300 truncate max-w-xs">${msg.message}</td>
-            <td class="p-4 text-right text-xs text-slate-500">${msg.date}</td>
-        `;
-        tbody.appendChild(tr);
+    /* ---------- Mavzu va yon panel ---------- */
+    const themeIcon = () => {
+        $('themeBtn').querySelector('i').className = document.body.classList.contains('light-theme') ? 'fas fa-sun' : 'fas fa-moon';
+    };
+    Store.theme.apply();
+    themeIcon();
+    $('themeBtn').addEventListener('click', () => { Store.theme.toggle(); themeIcon(); });
+    $('sideToggle').addEventListener('click', () => $('side').classList.toggle('open'));
+
+    /* ---------- Bo'limlar ---------- */
+    function switchTab(name) {
+        if (!TITLES[name]) name = 'dashboard';
+        document.querySelectorAll('.tab').forEach(t => { t.hidden = t.id !== `tab-${name}`; });
+        document.querySelectorAll('.adm-nav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        $('pageTitle').textContent = TITLES[name];
+        $('side').classList.remove('open');
+        history.replaceState(null, '', '#' + name);
+    }
+
+    document.querySelectorAll('.adm-nav .nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    /* ---------- Tasdiqlash oynasi ---------- */
+    function askConfirm(text, yesLabel = 'O\'chirish') {
+        return new Promise(resolve => {
+            const dlg = $('confirmDialog');
+            let result = false;
+            $('confirmText').textContent = text;
+            $('confirmYes').textContent = yesLabel;
+            $('confirmYes').onclick = () => { result = true; dlg.close(); };
+            $('confirmNo').onclick = () => dlg.close();
+            dlg.onclose = () => resolve(result);
+            dlg.showModal();
+        });
+    }
+
+    // Modal oynalar: "Bekor qilish" tugmasi va tashqariga bosish bilan yopiladi
+    ['projectModal', 'expModal'].forEach(id => {
+        const dlg = $(id);
+        dlg.addEventListener('click', e => { if (e.target === dlg || e.target.hasAttribute('data-close')) dlg.close(); });
     });
-}
 
-function renderProjects() {
-    const grid = document.getElementById('adminProjectsGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
+    /* ---------- Chizish (render) ---------- */
+    const emptyBlock = text => `<p class="empty">${text}</p>`;
 
-    adminData.projects.forEach(proj => {
-        const card = document.createElement('div');
-        card.className = 'bg-[#111827]/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg';
-        card.innerHTML = `
-            <div>
-                <div class="flex justify-between items-start mb-3">
-                    <h3 class="font-bold text-white text-base">${proj.title}</h3>
-                    <button onclick="deleteProject(${proj.id})" class="text-slate-500 hover:text-rose-400 transition p-1"><i class="fas fa-trash-alt text-xs"></i></button>
-                </div>
-                <p class="text-xs text-slate-400 mb-4 line-clamp-2">${proj.desc}</p>
-                <div class="flex flex-wrap gap-1.5 mb-4">
-                    ${proj.tags.map(t => `<span class="bg-slate-900 border border-slate-800 text-sky-400 text-[11px] px-2 py-0.5 rounded-md font-mono">${t}</span>`).join('')}
-                </div>
-            </div>
-        `;
-        grid.appendChild(card);
+    function renderDashboard() {
+        const unread = Store.get('messages').filter(m => !m.read).length;
+        $('dProjects').textContent = Store.get('projects').length;
+        $('dMessages').textContent = unread;
+        $('dExp').textContent = Store.get('experience').length;
+        $('dCompleted').textContent = Store.get('stats').completed;
+
+        const badge = $('msgBadge');
+        badge.textContent = unread;
+        badge.hidden = unread === 0;
+
+        const recent = Store.get('messages').slice(0, 5);
+        $('recentMessages').innerHTML = recent.length
+            ? recent.map(m => `
+                <article class="item ${m.read ? '' : 'unread'}">
+                    <div class="item-head"><strong>${esc(m.name)}</strong><time class="muted">${esc(m.date)}</time></div>
+                    <p class="clamp">${esc(m.message)}</p>
+                </article>`).join('')
+            : emptyBlock('Hozircha xabarlar yo\'q.');
+    }
+
+    function renderProjects() {
+        const list = Store.get('projects');
+        $('projectList').innerHTML = list.length
+            ? list.map(p => `
+                <article class="card-item">
+                    <div>
+                        <h3>${esc(p.title)}</h3>
+                        <p class="muted clamp">${esc(p.desc)}</p>
+                        <div class="tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button type="button" class="link-btn" data-action="edit-project" data-id="${esc(p.id)}"><i class="fas fa-pen"></i> Tahrirlash</button>
+                        <button type="button" class="link-btn danger" data-action="delete-project" data-id="${esc(p.id)}"><i class="fas fa-trash"></i> O'chirish</button>
+                    </div>
+                </article>`).join('')
+            : emptyBlock('Loyihalar yo\'q. "Yangi loyiha" tugmasi bilan birinchisini qo\'shing.');
+    }
+
+    function renderMessages() {
+        const list = Store.get('messages');
+        $('messageList').innerHTML = list.length
+            ? list.map(m => `
+                <article class="item ${m.read ? '' : 'unread'}">
+                    <div class="item-head">
+                        <div><strong>${esc(m.name)}</strong> <a class="muted" href="mailto:${esc(m.email)}">${esc(m.email)}</a></div>
+                        <time class="muted">${esc(m.date)}</time>
+                    </div>
+                    <p>${esc(m.message)}</p>
+                    <div class="item-actions">
+                        <button type="button" class="link-btn" data-action="toggle-read" data-id="${esc(m.id)}">${m.read ? 'O\'qilmagan deb belgilash' : 'O\'qilgan deb belgilash'}</button>
+                        <button type="button" class="link-btn danger" data-action="delete-message" data-id="${esc(m.id)}"><i class="fas fa-trash"></i> O'chirish</button>
+                    </div>
+                </article>`).join('')
+            : emptyBlock('Xabarlar mavjud emas.');
+    }
+
+    function renderExperience() {
+        const list = Store.get('experience');
+        $('expList').innerHTML = list.length
+            ? list.map(x => `
+                <article class="item">
+                    <div class="item-head"><strong>${esc(x.title)}</strong><span class="date">${esc(x.period)}</span></div>
+                    ${x.desc ? `<p class="muted">${esc(x.desc)}</p>` : ''}
+                    <div class="item-actions">
+                        <button type="button" class="link-btn" data-action="edit-exp" data-id="${esc(x.id)}"><i class="fas fa-pen"></i> Tahrirlash</button>
+                        <button type="button" class="link-btn danger" data-action="delete-exp" data-id="${esc(x.id)}"><i class="fas fa-trash"></i> O'chirish</button>
+                    </div>
+                </article>`).join('')
+            : emptyBlock('Tajriba yozuvlari yo\'q.');
+    }
+
+    function loadForms() {
+        const p = Store.get('profile');
+        $('fName').value = p.name;
+        $('fTitles').value = p.titles.join(', ');
+        $('fEmail').value = p.email;
+        $('fLocation').value = p.location;
+        $('fGithub').value = p.github;
+        $('fTelegram').value = p.telegram;
+        $('fBio').value = p.bio;
+        $('fSkills').value = p.skills.join(', ');
+
+        const s = Store.get('stats');
+        $('sCompleted').value = s.completed;
+        $('sInProgress').value = s.inProgress;
+        $('sYears').value = s.years;
+    }
+
+    const renderAll = () => { renderDashboard(); renderProjects(); renderMessages(); renderExperience(); loadForms(); };
+
+    /* ---------- Loyihalar ---------- */
+    function openProject(project) {
+        $('projectModalTitle').textContent = project ? 'Loyihani tahrirlash' : 'Yangi loyiha';
+        $('pId').value = project ? project.id : '';
+        $('pTitle').value = project ? project.title : '';
+        $('pDesc').value = project ? project.desc : '';
+        $('pTags').value = project ? (project.tags || []).join(', ') : '';
+        $('pDemo').value = project && project.demo !== '#' ? project.demo : '';
+        $('pGithub').value = project && project.github !== '#' ? project.github : '';
+        $('projectError').textContent = '';
+        $('projectModal').showModal();
+        $('pTitle').focus();
+    }
+
+    $('addProjectBtn').addEventListener('click', () => openProject(null));
+
+    $('projectForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = $('pTitle').value.trim();
+        if (!title) { $('projectError').textContent = 'Loyiha nomini kiriting.'; return; }
+
+        const id = $('pId').value;
+        const item = {
+            id: id || Store.uid(),
+            title,
+            desc: $('pDesc').value.trim(),
+            tags: toList($('pTags').value),
+            demo: $('pDemo').value.trim() || '#',
+            github: $('pGithub').value.trim() || '#'
+        };
+
+        const list = Store.get('projects');
+        const i = list.findIndex(p => sameId(p.id, id));
+        if (id && i >= 0) list[i] = item; else list.push(item);
+
+        if (!save('projects', list)) return;
+        $('projectModal').close();
+        renderProjects(); renderDashboard();
+        Store.toast(id ? 'Loyiha yangilandi.' : 'Loyiha qo\'shildi.');
     });
-}
 
-function openProjectModal() { document.getElementById('projectModal').classList.remove('hidden'); }
-function closeProjectModal() { document.getElementById('projectModal').classList.add('hidden'); }
-
-function saveProject() {
-    const title = document.getElementById('projTitleInput').value;
-    const desc = document.getElementById('projDescInput').value;
-    const tags = document.getElementById('projTagsInput').value.split(',').map(t => t.trim());
-    const demo = document.getElementById('projDemoInput').value || '#';
-    const github = document.getElementById('projGithubInput').value || '#';
-
-    if (!title) return alert('Loyiha nomini kiriting!');
-
-    adminData.projects.push({ id: Date.now(), title, desc, tags, demo, github });
-    localStorage.setItem('portfolio_projects', JSON.stringify(adminData.projects));
-
-    renderProjects();
-    updateDashboardStats();
-    closeProjectModal();
-}
-
-function deleteProject(id) {
-    if (confirm('O\'chirishni tasdiqlaysizmi?')) {
-        adminData.projects = adminData.projects.filter(p => p.id !== id);
-        localStorage.setItem('portfolio_projects', JSON.stringify(adminData.projects));
-        renderProjects();
-        updateDashboardStats();
+    /* ---------- Tajriba ---------- */
+    function openExp(exp) {
+        $('expModalTitle').textContent = exp ? 'Yozuvni tahrirlash' : 'Yangi yozuv';
+        $('eId').value = exp ? exp.id : '';
+        $('ePeriod').value = exp ? exp.period : '';
+        $('eTitle').value = exp ? exp.title : '';
+        $('eDesc').value = exp ? exp.desc : '';
+        $('expError').textContent = '';
+        $('expModal').showModal();
+        $('ePeriod').focus();
     }
-}
 
-// Tajriba qo'shish funksiyalari
-function openExpModal() { document.getElementById('expModal').classList.remove('hidden'); }
-function closeExpModal() { document.getElementById('expModal').classList.add('hidden'); }
+    $('addExpBtn').addEventListener('click', () => openExp(null));
 
-function saveExperience() {
-    const period = document.getElementById('expPeriodInput').value;
-    const title = document.getElementById('expTitleInput').value;
-    const desc = document.getElementById('expDescInput').value;
+    $('expForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const period = $('ePeriod').value.trim();
+        const title = $('eTitle').value.trim();
+        if (!period || !title) { $('expError').textContent = 'Davri va sarlavhani kiriting.'; return; }
 
-    if (!title || !period) return alert('Davri va sarlavhasini kiriting!');
+        const id = $('eId').value;
+        const item = { id: id || Store.uid(), period, title, desc: $('eDesc').value.trim() };
 
-    adminData.experiences.push({ id: Date.now(), period, title, desc });
-    localStorage.setItem('portfolio_exp', JSON.stringify(adminData.experiences));
+        const list = Store.get('experience');
+        const i = list.findIndex(x => sameId(x.id, id));
+        if (id && i >= 0) list[i] = item; else list.push(item);
 
-    renderExperiences();
-    updateDashboardStats();
-    closeExpModal();
-}
-
-function renderExperiences() {
-    const list = document.getElementById('adminExpList');
-    if (!list) return;
-    list.innerHTML = '';
-
-    adminData.experiences.forEach(exp => {
-        const div = document.createElement('div');
-        div.className = 'p-4 bg-[#111827]/80 border border-slate-800 rounded-xl flex justify-between items-center shadow-lg';
-        div.innerHTML = `
-            <div>
-                <span class="text-xs font-bold text-sky-400">${exp.period}</span>
-                <h4 class="font-bold text-white text-sm mt-0.5">${exp.title}</h4>
-                <p class="text-xs text-slate-400 mt-1">${exp.desc}</p>
-            </div>
-            <button onclick="deleteExp(${exp.id})" class="text-slate-500 hover:text-rose-400 transition p-2"><i class="fas fa-trash-alt text-xs"></i></button>
-        `;
-        list.appendChild(div);
+        if (!save('experience', list)) return;
+        $('expModal').close();
+        renderExperience(); renderDashboard();
+        Store.toast(id ? 'Yozuv yangilandi.' : 'Yozuv qo\'shildi.');
     });
-}
 
-function deleteExp(id) {
-    adminData.experiences = adminData.experiences.filter(e => e.id !== id);
-    localStorage.setItem('portfolio_exp', JSON.stringify(adminData.experiences));
-    renderExperiences();
-    updateDashboardStats();
-}
+    /* ---------- Ro'yxatlardagi tugmalar (event delegation) ---------- */
+    document.addEventListener('click', async e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
 
-function renderMessagesList() {
-    const container = document.getElementById('messagesListContainer');
-    if (!container) return;
-    container.innerHTML = '';
+        if (action === 'edit-project') return openProject(Store.get('projects').find(p => sameId(p.id, id)));
+        if (action === 'edit-exp') return openExp(Store.get('experience').find(x => sameId(x.id, id)));
 
-    if (adminData.messages.length === 0) {
-        container.innerHTML = `<p class="text-slate-500 text-center py-6">Xabarlar mavjud emas.</p>`;
-        return;
-    }
-
-    adminData.messages.forEach(msg => {
-        const item = document.createElement('div');
-        item.className = 'p-4 bg-slate-900/60 border border-slate-800 rounded-xl space-y-2';
-        item.innerHTML = `
-            <div class="flex justify-between items-center">
-                <h4 class="font-bold text-white text-sm">${msg.name} <span class="text-xs text-slate-500 font-normal">(${msg.email})</span></h4>
-                <button onclick="deleteMessage(${msg.id})" class="text-xs text-rose-400 hover:underline">O'chirish</button>
-            </div>
-            <p class="text-sm text-slate-300">${msg.message}</p>
-            <span class="text-[11px] text-slate-500 block text-right">${msg.date}</span>
-        `;
-        container.appendChild(item);
+        if (action === 'delete-project') {
+            if (!await askConfirm('Bu loyiha o\'chiriladi. Davom etasizmi?')) return;
+            if (save('projects', Store.get('projects').filter(p => !sameId(p.id, id)))) { renderProjects(); renderDashboard(); Store.toast('Loyiha o\'chirildi.'); }
+        }
+        if (action === 'delete-exp') {
+            if (!await askConfirm('Bu yozuv o\'chiriladi. Davom etasizmi?')) return;
+            if (save('experience', Store.get('experience').filter(x => !sameId(x.id, id)))) { renderExperience(); renderDashboard(); Store.toast('Yozuv o\'chirildi.'); }
+        }
+        if (action === 'delete-message') {
+            if (!await askConfirm('Bu xabar o\'chiriladi. Davom etasizmi?')) return;
+            if (save('messages', Store.get('messages').filter(m => !sameId(m.id, id)))) { renderMessages(); renderDashboard(); Store.toast('Xabar o\'chirildi.'); }
+        }
+        if (action === 'toggle-read') {
+            const list = Store.get('messages');
+            const m = list.find(x => sameId(x.id, id));
+            if (m) { m.read = !m.read; if (save('messages', list)) { renderMessages(); renderDashboard(); } }
+        }
     });
-}
 
-function deleteMessage(id) {
-    adminData.messages = adminData.messages.filter(m => m.id !== id);
-    localStorage.setItem('portfolio_messages', JSON.stringify(adminData.messages));
-    renderMessagesList();
-    renderRecentMessages();
-    updateDashboardStats();
-}
+    $('markAllRead').addEventListener('click', () => {
+        const list = Store.get('messages');
+        if (!list.some(m => !m.read)) return Store.toast('O\'qilmagan xabarlar yo\'q.');
+        list.forEach(m => { m.read = true; });
+        if (save('messages', list)) { renderMessages(); renderDashboard(); Store.toast('Hammasi o\'qilgan deb belgilandi.'); }
+    });
 
-// Profil va Rezyume formasi (CV inputisiz)
-function loadProfileForm() {
-    const profile = JSON.parse(localStorage.getItem('portfolio_profile')) || {
-        name: "Sobirov G‘ayrat",
-        titles: "Frontend Developer, Software Engineer",
-        email: "example@email.com",
-        location: "Qoraqalpog'iston, O'zbekiston",
-        github: "github.com/sobirov0118",
-        bio: "Zamonaviy veb-texnologiyalar yordamida foydalanuvchilarga qulay va tezkor interfeyslar yarataman.",
-        cvUrl: "resume.pdf", // Har doim standart "resume.pdf" ishlatiladi
-        skills: ["HTML5", "CSS3", "JavaScript", "Git & GitHub", "Tailwind CSS"]
-    };
+    /* ---------- Profil va statistika ---------- */
+    $('profileForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('fName').value.trim();
+        if (!name) return Store.toast('Ism va familiyani kiriting.');
 
-    if (document.getElementById('profName')) {
-        document.getElementById('profName').value = profile.name || '';
-        document.getElementById('profTitles').value = profile.titles || '';
-        document.getElementById('profEmail').value = profile.email || '';
-        document.getElementById('profLocation').value = profile.location || '';
-        document.getElementById('profGithub').value = profile.github || '';
-        document.getElementById('profBio').value = profile.bio || '';
-        document.getElementById('profSkills').value = (profile.skills || []).join(', ');
-    }
-    // Statistikalarni admin formaga yuklash
-const stats = JSON.parse(localStorage.getItem('portfolio_stats')) || { projects: "15+", satisfaction: "100%", experience: "2+" };
-if (document.getElementById('statProjInput')) {
-    document.getElementById('statProjInput').value = stats.projects;
-    document.getElementById('statSatInput').value = stats.satisfaction;
-    document.getElementById('statExpInput').value = stats.experience;
-}
-}
+        const profile = {
+            ...Store.get('profile'),
+            name,
+            titles: toList($('fTitles').value),
+            email: $('fEmail').value.trim(),
+            location: $('fLocation').value.trim(),
+            github: $('fGithub').value.trim(),
+            telegram: $('fTelegram').value.trim(),
+            bio: $('fBio').value.trim(),
+            skills: toList($('fSkills').value)
+        };
+        if (save('profile', profile)) Store.toast('Profil saqlandi.');
+    });
 
-function saveProfileData() {
-    // Eski profildan cvUrl ni saqlab qolamiz (input o'chirilgani uchun)
-    const oldProfile = JSON.parse(localStorage.getItem('portfolio_profile')) || {};
+    $('statsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const completed = Number($('sCompleted').value);
+        const inProgress = Number($('sInProgress').value);
+        const ok = n => Number.isInteger(n) && n >= 0;
 
-    const profile = {
-        name: document.getElementById('profName').value,
-        titles: document.getElementById('profTitles').value,
-        email: document.getElementById('profEmail').value,
-        location: document.getElementById('profLocation').value,
-        github: document.getElementById('profGithub').value,
-        bio: document.getElementById('profBio').value,
-        cvUrl: oldProfile.cvUrl || "resume.pdf", // Avtomatik "resume.pdf" ishlatiladi
-        skills: document.getElementById('profSkills').value.split(',').map(s => s.trim())
-    };
+        if (!ok(completed) || !ok(inProgress)) return Store.toast('Sonlar 0 yoki undan katta butun son bo\'lsin.');
+        if (save('stats', { completed, inProgress, years: $('sYears').value.trim() || '0' })) {
+            renderDashboard();
+            Store.toast('Statistika saqlandi.');
+        }
+    });
 
-    localStorage.setItem('portfolio_profile', JSON.stringify(profile));
-    showToast("Rezyume va profil ma'lumotlari muvaffaqiyatli saqlandi!");
-}
-function logoutAdmin() {
-    // Brauzerning standart oyna oynasi o'rniga chiroyli tasdiqlash
-    showToast("Admin paneldan chiqildi...");
-    setTimeout(() => {
-        window.location.href = 'index.html';
-    }, 1000); // 1 sekunddan keyin asosiy sahifaga o'tadi
-}
-// Chiroyli Toast bildirishnoma chiqarish funksiyasi
-function showToast(message = "Muvaffaqiyatli saqlandi!") {
-    const toast = document.getElementById('toast');
-    const toastMsg = document.getElementById('toastMessage');
-    
-    if (!toast) return;
+    /* ---------- Parolni almashtirish ---------- */
+    $('passForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const oldPass = $('oldPass').value;
+        const newPass = $('newPass').value;
 
-    toastMsg.textContent = message;
-    
-    // Toastni ko'rsatish
-    toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-5');
-    toast.classList.add('opacity-100', 'translate-y-0');
+        if (newPass.length < 6) return Store.toast('Yangi parol kamida 6 belgidan iborat bo\'lsin.');
+        if (newPass !== $('newPass2').value) return Store.toast('Yangi parollar bir xil emas.');
+        if (!await Store.auth.login(oldPass)) return Store.toast('Joriy parol noto\'g\'ri.');
 
-    // 3 soniyadan keyin avtomatik yashirish
-    setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-5');
-    }, 3000);
-}
+        try {
+            await Store.auth.setPassword(newPass);
+            e.target.reset();
+            Store.toast('Parol yangilandi.');
+        } catch {
+            Store.toast('Parolni saqlab bo\'lmadi.');
+        }
+    });
 
-// Rezyume va Profil ma'lumotlarini saqlash
-function saveProfileData() {
-    const profile = {
-        name: document.getElementById('profName').value,
-        titles: document.getElementById('profTitles').value,
-        email: document.getElementById('profEmail').value,
-        location: document.getElementById('profLocation').value,
-        github: document.getElementById('profGithub').value,
-        bio: document.getElementById('profBio').value,
-        cvUrl: document.getElementById('profCvUrl').value,
-        skills: document.getElementById('profSkills').value.split(',').map(s => s.trim())
+    /* ---------- Zaxira nusxa ---------- */
+    $('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([Store.exportAll()], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `portfolio-zaxira-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        Store.toast('Zaxira fayli yuklab olindi.');
+    });
 
-    };
-// Statistikalarni saqlash
-const stats = {
-    projects: document.getElementById('statProjInput').value || "15+",
-    satisfaction: document.getElementById('statSatInput').value || "100%",
-    experience: document.getElementById('statExpInput').value || "2+"
-};
-localStorage.setItem('portfolio_stats', JSON.stringify(stats));
-    localStorage.setItem('portfolio_profile', JSON.stringify(profile));
-    
-    // Eski alert() o'rniga yangi Toast chaqiriladi
-    showToast("Rezyume va profil ma'lumotlari muvaffaqiyatli saqlandi!");
-}
-// Statistikani formaga yuklash
-function loadStatsForm() {
-    const stats = JSON.parse(localStorage.getItem('portfolio_stats')) || {
-        completed:0,
-        uncompleted: 0,
-        experience: "2+"
-    };
+    $('importBtn').addEventListener('click', () => $('importFile').click());
 
-    if (document.getElementById('statCompletedInput')) {
-        document.getElementById('statCompletedInput').value = stats.completed;
-        document.getElementById('statUncompletedInput').value = stats.uncompleted;
-        document.getElementById('statExpInput').value = stats.experience;
-    }
-}
+    $('importFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
 
-// Statistikani saqlash
-function saveStatsData() {
-    const completed = parseInt(document.getElementById('statCompletedInput').value) || 0;
-    const uncompleted = parseInt(document.getElementById('statUncompletedInput').value) || 0;
-    const experience = document.getElementById('statExpInput').value;
+        try {
+            const text = await file.text();
+            JSON.parse(text); // faylni almashtirishdan oldin tekshiramiz
+            if (!await askConfirm('Joriy ma\'lumotlar zaxiradagi ma\'lumotlar bilan almashtiriladi.', 'Tiklash')) return;
+            Store.importAll(text);
+            renderAll();
+            Store.toast('Zaxira tiklandi.');
+        } catch (err) {
+            Store.toast('Fayl noto\'g\'ri: ' + (err.message || 'o\'qib bo\'lmadi'));
+        }
+    });
 
-    const stats = {
-        completed: completed,
-        uncompleted: uncompleted,
-        experience: experience
-    };
+    /* ---------- Chiqish ---------- */
+    $('logoutBtn').addEventListener('click', () => {
+        Store.auth.logout();
+        location.replace('login.html');
+    });
 
-    localStorage.setItem('portfolio_stats', JSON.stringify(stats));
-    showToast("Statistika muvaffaqiyatli saqlandi!");
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    loadStatsForm();
-});
+    /* ---------- Ishga tushirish ---------- */
+    renderAll();
+    switchTab(location.hash.slice(1) || 'dashboard');
+})();
